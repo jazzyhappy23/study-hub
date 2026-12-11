@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Test: Arts and Architecture</title>
+    <style>
+        :root {
+            --bg-pink: #fff0f5;
+            --container-bg: #ffffff;
+            --primary-pink: #ffb6c1;
+            --dark-pink: #d87093;
+            --accent-pink: #ff69b4;
+            --text-color: #4a4a4a;
+            --border-color: #ffccd5;
+            --correct-green: #2e8b57;
+            --incorrect-red: #cd5c5c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-pink);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--container-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(216, 112, 147, 0.15);
+            border: 2px solid var(--border-color);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--dark-pink);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .score-banner {
+            background-color: var(--bg-pink);
+            border: 1px solid var(--primary-pink);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark-pink);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .section-title {
+            color: var(--dark-pink);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .question-card {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 4px 12px rgba(255, 182, 193, 0.25);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        /* Multiple Choice Styles */
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #fafafa;
+        }
+
+        .option-label:hover {
+            background-color: var(--bg-pink);
+            border-color: var(--primary-pink);
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            accent-color: var(--dark-pink);
+        }
+
+        /* True/False Styles */
+        .tf-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fafafa;
+            box-sizing: border-box;
+        }
+
+        .tf-select:focus {
+            border-color: var(--dark-pink);
+            background-color: #fff;
+        }
+
+        /* Feedback display */
+        .feedback {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.correct {
+            color: var(--correct-green);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            color: var(--incorrect-red);
+            display: block;
+        }
+
+        .submit-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background-color: var(--dark-pink);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(216, 112, 147, 0.3);
+        }
+
+        .submit-btn:hover {
+            background-color: #c75b7e;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mock Test: Arts and Architecture</h1>
+    <div class="subtitle">Complete Quiz (Randomized)</div>
+
+    <div id="scoreBanner" class="score-banner"></div>
+
+    <form id="quizForm">
+        <div id="quizContainer"></div>
+
+        <div class="submit-container">
+            <button type="button" class="submit-btn" onclick="gradeQuiz()">Submit Answers</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const mcQuestions = [
+        {
+            q: "1. What is defined as artistic, stylized, or elegant handwriting or lettering?",
+            options: [
+                { letter: "A", text: "Painting" },
+                { letter: "B", text: "Calligraphy" },
+                { letter: "C", text: "Architecture" },
+                { letter: "D", text: "Sculpture" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "2. Which country's people added round shapes to their characters in calligraphy?",
+            options: [
+                { letter: "A", text: "China" },
+                { letter: "B", text: "Japan" },
+                { letter: "C", text: "Korea" },
+                { letter: "D", text: "Vietnam" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "3. Which civilization considered painting to be the only fine art while classifying architecture and sculpture as crafts?",
+            options: [
+                { letter: "A", text: "Chinese" },
+                { letter: "B", text: "Japanese" },
+                { letter: "C", text: "Korean" },
+                { letter: "D", text: "Indonesian" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "4. What is the traditional Chinese painting style that means \"tidy or precise\"?",
+            options: [
+                { letter: "A", text: "Fresco" },
+                { letter: "B", text: "Gongbi" },
+                { letter: "C", text: "Ink drawing" },
+                { letter: "D", text: "Watercolor" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "5. Which type of scroll is put on display for special occasions and then rolled up and stored in a wooden box?",
+            options: [
+                { letter: "A", text: "Horizontal Hand Scroll" },
+                { letter: "B", text: "Vertical Wall Scroll" },
+                { letter: "C", text: "Silk Scroll" },
+                { letter: "D", text: "Rice Paper Scroll" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "6. In Indonesian architecture, what feature of the Pagaruyung Palace roofs shows the heavy influence of Islamic motifs?",
+            options: [
+                { letter: "A", text: "Dome shape" },
+                { letter: "B", text: "Slanted edge design" },
+                { letter: "C", text: "Circular foundation" },
+                { letter: "D", text: "Tiled peaks" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "7. What is the shape of the base or foundation of Borobudur in Indonesia?",
+            options: [
+                { letter: "A", text: "Circular" },
+                { letter: "B", text: "Triangular" },
+                { letter: "C", text: "Square" },
+                { letter: "D", text: "Octagonal" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "8. What is the royal site mentioned in Vietnam in your notes?",
+            options: [
+                { letter: "A", text: "The King Palace" },
+                { letter: "B", text: "Pagaruyung Palace" },
+                { letter: "C", text: "The Royal Mausoleum of Minh Mang" },
+                { letter: "D", text: "Borobudur" }
+            ],
+            answer: "C"
+        }
+    ];
+
+    const tfQuestions = [
+        { q: "1. The art of calligraphy was adopted in Korea and Japan in the <u>Seventh Century B.C.</u>", answer: "TRUE" },
+        { q: "2. The Japanese preferred brush strokes for katakana and hiragana that were as <u>complex</u> and slow as possible.", answer: "FALSE" },
+        { q: "3. <u>Calligraphy</u> requires mastery of strokes using a Chinese brush.", answer: "TRUE" },
+        { q: "4. For the Chinese, to draw is to make outlines of the subject by ways of <u>dots</u>.", answer: "FALSE" },
+        { q: "5. The Horizontal Hand Scroll has a long strip of silk paper gradually rolled off one wooden roller onto another to reveal only a <u>small section</u> of the work at a time.", answer: "TRUE" },
+        { q: "6. In Japan, painting is known to be the preferred artistic expression, where images take on a unique and <u>abstract</u> quality.", answer: "FALSE" },
+        { q: "7. Pagaruyung Palace is located in West Sumatra, Indonesia, and the slanted edge design of its roofs shows the heavy influence of <u>Hindu</u> motifs.", answer: "FALSE" },
+        { q: "8. Borobudur's design features a foundation that is a square and has <u>nine</u> platforms.", answer: "TRUE" },
+        { q: "9. The Royal Mausoleum of <u>Minh Mang</u> is located in Vietnam.", answer: "TRUE" }
+    ];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function buildQuiz() {
+        const container = document.getElementById('quizContainer');
+        let html = '';
+
+        // Randomize Multiple Choice Questions Order
+        let shuffledMC = shuffleArray([...mcQuestions]);
+        html += '<div class="section-title">Part I. Multiple Choice Questions</div>';
+        
+        shuffledMC.forEach((item, index) => {
+            let shuffledOptions = shuffleArray([...item.options]);
+            
+            html += `
+                <div class="question-card" data-type="mc" data-answer="${item.answer}">
+                    <div class="question-text">${index + 1}. ${item.q.replace(/^\d+\.\s*/, '')}</div>
+                    <ul class="options-list">
+            `;
+            
+            shuffledOptions.forEach(opt => {
+                html += `
+                    <li class="option-item">
+                        <label class="option-label">
+                            <input type="radio" name="mc_${index}" value="${opt.letter}"> 
+                            ${opt.letter}. ${opt.text}
+                        </label>
+                    </li>
+                `;
+            });
+
+            html += `
+                    </ul>
+                    <div class="feedback"></div>
+                </div>
+            `;
+        });
+
+        // Randomize True or False Questions Order
+        let shuffledTF = shuffleArray([...tfQuestions]);
+        html += '<div class="section-title">Part II. True or False Questions</div>';
+
+        shuffledTF.forEach((item, index) => {
+            html += `
+                <div class="question-card" data-type="tf" data-answer="${item.answer}">
+                    <div class="question-text">${index + 1}. ${item.q}</div>
+                    <select class="tf-select" name="tf_${index}">
+                        <option value="">--Select True or False--</option>
+                        <option value="TRUE">TRUE</option>
+                        <option value="FALSE">FALSE</option>
+                    </select>
+                    <div class="feedback"></div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function gradeQuiz() {
+        const cards = document.querySelectorAll('.question-card');
+        let score = 0;
+        let total = cards.length;
+
+        cards.forEach(card => {
+            const type = card.getAttribute('data-type');
+            const correctAnswer = card.getAttribute('data-answer').trim().toLowerCase();
+            const feedbackEl = card.querySelector('.feedback');
+            let userAnswer = "";
+
+            if (type === 'mc') {
+                const checked = card.querySelector('input[type="radio"]:checked');
+                if (checked) {
+                    userAnswer = checked.value.trim().toLowerCase();
+                }
+            } else if (type === 'tf') {
+                const select = card.querySelector('.tf-select');
+                if (select) {
+                    userAnswer = select.value.trim().toLowerCase();
+                }
+            }
+
+            if (userAnswer === correctAnswer) {
+                score++;
+                feedbackEl.textContent = "Correct!";
+                feedbackEl.className = "feedback correct";
+            } else {
+                feedbackEl.textContent = "Incorrect. Correct answer: " + card.getAttribute('data-answer');
+                feedbackEl.className = "feedback incorrect";
+            }
+        });
+
+        const banner = document.getElementById('scoreBanner');
+        banner.style.display = 'block';
+        banner.textContent = `You scored ${score} out of ${total} (${((score/total)*100).toFixed(1)}%)`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = buildQuiz;
+</script>
+
+</body>
+</html>

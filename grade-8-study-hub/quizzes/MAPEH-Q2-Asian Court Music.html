@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Test: Court Music</title>
+    <style>
+        :root {
+            --bg-pink: #fff0f5;
+            --container-bg: #ffffff;
+            --primary-pink: #ffb6c1;
+            --dark-pink: #d87093;
+            --accent-pink: #ff69b4;
+            --text-color: #4a4a4a;
+            --border-color: #ffccd5;
+            --correct-green: #2e8b57;
+            --incorrect-red: #cd5c5c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-pink);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--container-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(216, 112, 147, 0.15);
+            border: 2px solid var(--border-color);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--dark-pink);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .score-banner {
+            background-color: var(--bg-pink);
+            border: 1px solid var(--primary-pink);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark-pink);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .section-title {
+            color: var(--dark-pink);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .question-card {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 4px 12px rgba(255, 182, 193, 0.25);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        /* Multiple Choice Styles */
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #fafafa;
+        }
+
+        .option-label:hover {
+            background-color: var(--bg-pink);
+            border-color: var(--primary-pink);
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            accent-color: var(--dark-pink);
+        }
+
+        /* True/False Styles */
+        .tf-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fafafa;
+            box-sizing: border-box;
+        }
+
+        .tf-select:focus {
+            border-color: var(--dark-pink);
+            background-color: #fff;
+        }
+
+        /* Feedback display */
+        .feedback {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.correct {
+            color: var(--correct-green);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            color: var(--incorrect-red);
+            display: block;
+        }
+
+        .submit-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background-color: var(--dark-pink);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(216, 112, 147, 0.3);
+        }
+
+        .submit-btn:hover {
+            background-color: #c75b7e;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mock Test: Court Music</h1>
+    <div class="subtitle">Complete Quiz (Multiple Choice & True or False) - Randomized</div>
+
+    <div id="scoreBanner" class="score-banner"></div>
+
+    <form id="quizForm">
+        <div id="quizContainer"></div>
+
+        <div class="submit-container">
+            <button type="button" class="submit-btn" onclick="gradeQuiz()">Submit Answers</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const mcQuestions = [
+        {
+            q: "1. What includes all musical traditions and forms connected with royal or aristocratic courts?",
+            options: [
+                { letter: "A", text: "Folk Music" },
+                { letter: "B", text: "Court Music" },
+                { letter: "C", text: "Popular Music" },
+                { letter: "D", text: "Religious Music" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "2. Which is one of the most well-known and classic genres of Chinese court music?",
+            options: [
+                { letter: "A", text: "Gagaku" },
+                { letter: "B", text: "Hindustani" },
+                { letter: "C", text: "Yayue" },
+                { letter: "D", text: "Carnatic Music" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "3. How long has Yayue been practiced?",
+            options: [
+                { letter: "A", text: "Over 100 years" },
+                { letter: "B", text: "Over 500 years" },
+                { letter: "C", text: "Over 1,000 years" },
+                { letter: "D", text: "Over 3,000 years" }
+            ],
+            answer: "D"
+        },
+        {
+            q: "4. Which musical tradition has a millennium-long history?",
+            options: [
+                { letter: "A", text: "Gagaku" },
+                { letter: "B", text: "Yayue" },
+                { letter: "C", text: "Carnatic Music" },
+                { letter: "D", text: "Hindustani Music" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "5. Which is often regarded as one of the world's oldest continuous musical traditions?",
+            options: [
+                { letter: "A", text: "Yayue" },
+                { letter: "B", text: "Gagaku" },
+                { letter: "C", text: "Thumri" },
+                { letter: "D", text: "Kathak" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "6. What are the two main categories of Gagaku?",
+            options: [
+                { letter: "A", text: "Saibara and Togaku" },
+                { letter: "B", text: "Dhrupad and Khayal" },
+                { letter: "C", text: "Kangen and Bugaku" },
+                { letter: "D", text: "Kriti and Tillana" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "7. Which category of Gagaku refers to instrumental music?",
+            options: [
+                { letter: "A", text: "Bugaku" },
+                { letter: "B", text: "Kangen" },
+                { letter: "C", text: "Saibara" },
+                { letter: "D", text: "Komagaku" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "8. Which category of Gagaku refers to musical dance?",
+            options: [
+                { letter: "A", text: "Kangen" },
+                { letter: "B", text: "Togaku" },
+                { letter: "C", text: "Bugaku" },
+                { letter: "D", text: "Yayue" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "9. What is the civil dance under the two distinctions of Bugaku?",
+            options: [
+                { letter: "A", text: "Saibara" },
+                { letter: "B", text: "Kangen" },
+                { letter: "C", text: "Togaku" },
+                { letter: "D", text: "Kathak" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "10. What is identified as the military dance under the two distinctions of Bugaku in the notes?",
+            options: [
+                { letter: "A", text: "Saibara" },
+                { letter: "B", text: "Kangen" },
+                { letter: "C", text: "Bugaku" },
+                { letter: "D", text: "Tillana" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "11. Which major style of Gagaku includes Chinese-inspired music?",
+            options: [
+                { letter: "A", text: "Komagaku" },
+                { letter: "B", text: "Togaku" },
+                { letter: "C", text: "Saibara" },
+                { letter: "D", text: "Kangen" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "12. Which major style of Gagaku integrates elements from the Korean Goguryeo Kingdom?",
+            options: [
+                { letter: "A", text: "Togaku" },
+                { letter: "B", text: "Bugaku" },
+                { letter: "C", text: "Komagaku" },
+                { letter: "D", text: "Yayue" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "13. Hindustani music originated in which part of India?",
+            options: [
+                { letter: "A", text: "South India" },
+                { letter: "B", text: "North India" },
+                { letter: "C", text: "East India" },
+                { letter: "D", text: "West India" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "14. What are the two main foundations of Hindustani music?",
+            options: [
+                { letter: "A", text: "Ragas and Tala" },
+                { letter: "B", text: "Kangen and Bugaku" },
+                { letter: "C", text: "Kriti and Tillana" },
+                { letter: "D", text: "Togaku and Komagaku" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "15. What are melodies used for improvisation and composition?",
+            options: [
+                { letter: "A", text: "Tala" },
+                { letter: "B", text: "Ragas" },
+                { letter: "C", text: "Teental" },
+                { letter: "D", text: "Ektaal" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "16. What are rhythmic patterns that give music its timing?",
+            options: [
+                { letter: "A", text: "Ragas" },
+                { letter: "B", text: "Tala" },
+                { letter: "C", text: "Thumri" },
+                { letter: "D", text: "Dhrupad" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "17. How many beats does Teental have?",
+            options: [
+                { letter: "A", text: "8 beats" },
+                { letter: "B", text: "10 beats" },
+                { letter: "C", text: "12 beats" },
+                { letter: "D", text: "16 beats" }
+            ],
+            answer: "D"
+        },
+        {
+            q: "18. How many beats does Ektaal have?",
+            options: [
+                { letter: "A", text: "8 beats" },
+                { letter: "B", text: "10 beats" },
+                { letter: "C", text: "12 beats" },
+                { letter: "D", text: "16 beats" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "19. How many beats does Jhaptaal have?",
+            options: [
+                { letter: "A", text: "8 beats" },
+                { letter: "B", text: "10 beats" },
+                { letter: "C", text: "12 beats" },
+                { letter: "D", text: "16 beats" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "20. Which is the oldest and most serious form of Hindustani classical music?",
+            options: [
+                { letter: "A", text: "Khayal" },
+                { letter: "B", text: "Thumri" },
+                { letter: "C", text: "Dhrupad" },
+                { letter: "D", text: "Kathak" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "21. Which form allows flexible and creative improvisation?",
+            options: [
+                { letter: "A", text: "Dhrupad" },
+                { letter: "B", text: "Khayal" },
+                { letter: "C", text: "Thumri" },
+                { letter: "D", text: "Tillana" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "22. Which form has romantic and devotional themes?",
+            options: [
+                { letter: "A", text: "Thumri" },
+                { letter: "B", text: "Dhrupad" },
+                { letter: "C", text: "Khayal" },
+                { letter: "D", text: "Kriti" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "23. Which dance is described in the notes as being accompanied by Thumri?",
+            options: [
+                { letter: "A", text: "Saibara" },
+                { letter: "B", text: "Kathak" },
+                { letter: "C", text: "Bugaku" },
+                { letter: "D", text: "Tillana" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "24. Carnatic music originated in which part of India?",
+            options: [
+                { letter: "A", text: "North India" },
+                { letter: "B", text: "South India" },
+                { letter: "C", text: "East India" },
+                { letter: "D", text: "West India" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "25. What system categorizes the ragas in Carnatic music?",
+            options: [
+                { letter: "A", text: "Teental system" },
+                { letter: "B", text: "Melakarta system" },
+                { letter: "C", text: "Togaku system" },
+                { letter: "D", text: "Kangen system" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "26. How many beats does Adi Tala have?",
+            options: [
+                { letter: "A", text: "3 beats" },
+                { letter: "B", text: "6 beats" },
+                { letter: "C", text: "8 beats" },
+                { letter: "D", text: "16 beats" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "27. How many beats does Rupaka Tala have?",
+            options: [
+                { letter: "A", text: "3 beats" },
+                { letter: "B", text: "8 beats" },
+                { letter: "C", text: "10 beats" },
+                { letter: "D", text: "12 beats" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "28. Which is the basic compositional form of Carnatic classical music?",
+            options: [
+                { letter: "A", text: "Tillana" },
+                { letter: "B", text: "Kriti" },
+                { letter: "C", text: "Thumri" },
+                { letter: "D", text: "Dhrupad" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "29. Which Carnatic style is known for rhythmic and dance-oriented works?",
+            options: [
+                { letter: "A", text: "Kriti" },
+                { letter: "B", text: "Tillana" },
+                { letter: "C", text: "Khayal" },
+                { letter: "D", text: "Saibara" }
+            ],
+            answer: "B"
+        }
+    ];
+
+    const tfQuestions = [
+        { q: "1. Court Music includes musical traditions and forms connected with royal or aristocratic courts.", answer: "TRUE" },
+        { q: "2. Yayue is a classic genre of Japanese court music.", answer: "FALSE" },
+        { q: "3. Yayue is one of the oldest musical traditions still being practiced today.", answer: "TRUE" },
+        { q: "4. Yayue has a history spanning over 300 years.", answer: "FALSE" },
+        { q: "5. Gagaku has a millennium-long history.", answer: "TRUE" },
+        { q: "6. Gagaku is regarded as one of the world's oldest continuous musical traditions.", answer: "TRUE" },
+        { q: "7. Kangen refers to musical dance.", answer: "FALSE" },
+        { q: "8. Bugaku refers to instrumental music.", answer: "FALSE" },
+        { q: "9. Saibara is identified as the civil dance under the two distinctions of Bugaku.", answer: "TRUE" },
+        { q: "10. Kangen is identified as the military dance under the two distinctions of Bugaku in the notes.", answer: "TRUE" },
+        { q: "11. Togaku includes Chinese-inspired music.", answer: "TRUE" },
+        { q: "12. Komagaku integrates elements from the Korean Goguryeo Kingdom.", answer: "TRUE" },
+        { q: "13. Hindustani music originated in South India.", answer: "FALSE" },
+        { q: "14. Hindustani music is based on raga and tala.", answer: "TRUE" },
+        { q: "15. Ragas are rhythmic patterns that give music its timing.", answer: "FALSE" },
+        { q: "16. Ragas are linked to specific emotions, times of day, and seasons.", answer: "TRUE" },
+        { q: "17. Tala refers to melodies used for improvisation and composition.", answer: "FALSE" },
+        { q: "18. Teental has 16 beats.", answer: "TRUE" },
+        { q: "19. Ektaal has 10 beats.", answer: "FALSE" },
+        { q: "20. Jhaptaal has 10 beats.", answer: "TRUE" },
+        { q: "21. Dhrupad is the oldest and most serious form of Hindustani classical music.", answer: "TRUE" },
+        { q: "22. Khayal allows for flexible and creative improvisation.", answer: "TRUE" },
+        { q: "23. Thumri has romantic and devotional themes.", answer: "TRUE" },
+        { q: "24. Thumri is accompanied by Bugaku.", answer: "FALSE" },
+        { q: "25. Kathak is described in the notes as a folk dance accompanied by Thumri.", answer: "TRUE" },
+        { q: "26. Carnatic music originated in South India.", answer: "TRUE" },
+        { q: "27. Carnatic music uses the Melakarta system to categorize ragas.", answer: "TRUE" },
+        { q: "28. Adi Tala has 3 beats.", answer: "FALSE" },
+        { q: "29. Rupaka Tala has 3 beats.", answer: "TRUE" },
+        { q: "30. Kriti is the basic compositional form of Carnatic classical music.", answer: "TRUE" },
+        { q: "31. Tillana is known for its rhythmic and dance-oriented works.", answer: "TRUE" }
+    ];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function buildQuiz() {
+        const container = document.getElementById('quizContainer');
+        let html = '';
+
+        // Randomize Multiple Choice Questions Order
+        let shuffledMC = shuffleArray([...mcQuestions]);
+        html += '<div class="section-title">Part I – Multiple Choice</div>';
+        
+        shuffledMC.forEach((item, index) => {
+            // Randomize options for each MC question
+            let shuffledOptions = shuffleArray([...item.options]);
+            
+            html += `
+                <div class="question-card" data-type="mc" data-answer="${item.answer}">
+                    <div class="question-text">${index + 1}. ${item.q.replace(/^\d+\.\s*/, '')}</div>
+                    <ul class="options-list">
+            `;
+            
+            shuffledOptions.forEach(opt => {
+                html += `
+                    <li class="option-item">
+                        <label class="option-label">
+                            <input type="radio" name="mc_${index}" value="${opt.letter}"> 
+                            ${opt.letter}. ${opt.text}
+                        </label>
+                    </li>
+                `;
+            });
+
+            html += `
+                    </ul>
+                    <div class="feedback"></div>
+                </div>
+            `;
+        });
+
+        // Randomize True or False Questions Order
+        let shuffledTF = shuffleArray([...tfQuestions]);
+        html += '<div class="section-title">Part II – True or False</div>';
+
+        shuffledTF.forEach((item, index) => {
+            html += `
+                <div class="question-card" data-type="tf" data-answer="${item.answer}">
+                    <div class="question-text">${index + 1}. ${item.q.replace(/^\d+\.\s*/, '')}</div>
+                    <select class="tf-select" name="tf_${index}">
+                        <option value="">--Select True or False--</option>
+                        <option value="TRUE">TRUE</option>
+                        <option value="FALSE">FALSE</option>
+                    </select>
+                    <div class="feedback"></div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function gradeQuiz() {
+        const cards = document.querySelectorAll('.question-card');
+        let score = 0;
+        let total = cards.length;
+
+        cards.forEach(card => {
+            const type = card.getAttribute('data-type');
+            const correctAnswer = card.getAttribute('data-answer').trim().toLowerCase();
+            const feedbackEl = card.querySelector('.feedback');
+            let userAnswer = "";
+
+            if (type === 'mc') {
+                const checked = card.querySelector('input[type="radio"]:checked');
+                if (checked) {
+                    userAnswer = checked.value.trim().toLowerCase();
+                }
+            } else if (type === 'tf') {
+                const select = card.querySelector('.tf-select');
+                if (select) {
+                    userAnswer = select.value.trim().toLowerCase();
+                }
+            }
+
+            if (userAnswer === correctAnswer) {
+                score++;
+                feedbackEl.textContent = "Correct!";
+                feedbackEl.className = "feedback correct";
+            } else {
+                feedbackEl.textContent = "Incorrect. Correct answer: " + card.getAttribute('data-answer');
+                feedbackEl.className = "feedback incorrect";
+            }
+        });
+
+        const banner = document.getElementById('scoreBanner');
+        banner.style.display = 'block';
+        banner.textContent = `You scored ${score} out of ${total} (${((score/total)*100).toFixed(1)}%)`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize randomized quiz on load
+    window.onload = buildQuiz;
+</script>
+
+</body>
+</html>
