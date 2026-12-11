@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiple-Choice Quiz: Five Multimodal Elements</title>
+    <style>
+        :root {
+            --bg-pink: #ffe6ee;
+            --card-bg: #ffffff;
+            --primary-pink: #f472b6;
+            --dark-pink: #831843;
+            --medium-pink: #9d174d;
+            --light-pink: #fdf2f8;
+            --border-pink: #fbcfe8;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #15803d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #b91c1c;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-pink);
+            color: var(--dark-pink);
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(244, 114, 182, 0.2);
+            border: 2px solid var(--border-pink);
+            width: 100%;
+            max-width: 750px;
+            padding: 36px;
+            box-sizing: border-box;
+        }
+
+        .quiz-header {
+            border-bottom: 2px solid var(--border-pink);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .quiz-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-pink);
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+        }
+
+        .quiz-subtitle {
+            font-size: 14px;
+            color: var(--medium-pink);
+            margin: 0 0 16px 0;
+            font-style: italic;
+        }
+
+        .progress-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-progress {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-pink);
+            background-color: var(--light-pink);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border-pink);
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--dark-pink);
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-pink);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--dark-pink);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-pink);
+            background-color: var(--light-pink);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: 700;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+            font-weight: 700;
+        }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-pink);
+            padding-top: 20px;
+        }
+
+        .score-display {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--medium-pink);
+        }
+
+        .action-btn {
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--medium-pink);
+        }
+
+        .action-btn:disabled {
+            background-color: var(--border-pink);
+            cursor: not-allowed;
+            color: var(--medium-pink);
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .results-score {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary-pink);
+            margin: 16px 0;
+        }
+
+        .results-text {
+            font-size: 18px;
+            color: var(--dark-pink);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="quiz-header">
+            <h1 class="quiz-title">Multiple-Choice Quiz: Five Multimodal Elements</h1>
+            <p class="quiz-subtitle">Direction: Read each situation carefully. Identify which multimodal element is being used. Choose the correct answer.</p>
+            <div class="progress-bar-container">
+                <span class="quiz-progress" id="progress-text">Question 1 of 10</span>
+            </div>
+        </div>
+
+        <div class="question-text" id="question-text">
+            Loading question...
+        </div>
+
+        <div class="options-grid" id="options-container">
+        </div>
+
+        <div class="quiz-footer">
+            <div class="score-display" id="score-text">Score: 0</div>
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <div id="results-screen" class="results-screen" style="display: none;">
+        <h2>Quiz Completed!</h2>
+        <div class="results-score" id="final-score">0 / 10</div>
+        <p class="results-text" id="final-message">Great job completing the quiz.</p>
+        <button class="action-btn" onclick="restartQuiz()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+    const rawData = [
+        {
+            statement: "1. A student adds photographs and illustrations to her PowerPoint presentation to help explain the topic.",
+            answer: "B. Visual",
+            options: ["A. Audio", "B. Visual", "C. Gestural", "D. Spatial", "E. Linguistic"]
+        },
+        {
+            statement: "2. During a presentation, a speaker uses background music and sound effects to make the video more interesting.",
+            answer: "C. Audio",
+            options: ["A. Linguistic", "B. Spatial", "C. Audio", "D. Visual", "E. Gestural"]
+        },
+        {
+            statement: "3. A teacher uses hand movements and facial expressions to emphasize important points while explaining a lesson.",
+            answer: "A. Gestural",
+            options: ["A. Gestural", "B. Visual", "C. Audio", "D. Linguistic", "E. Spatial"]
+        },
+        {
+            statement: "4. A student arranges pictures, text, and other elements carefully on a poster to make the information organized and easy to follow.",
+            answer: "D. Spatial",
+            options: ["A. Audio", "B. Linguistic", "C. Visual", "D. Spatial", "E. Gestural"]
+        },
+        {
+            statement: "5. A news reporter uses written words and sentences to deliver information in a newspaper article.",
+            answer: "C. Linguistic",
+            options: ["A. Visual", "B. Gestural", "C. Linguistic", "D. Audio", "E. Spatial"]
+        },
+        {
+            statement: "6. A student creates a video with a narrator speaking to explain the steps of an experiment.",
+            answer: "B. Audio",
+            options: ["A. Visual", "B. Audio", "C. Spatial", "D. Gestural", "E. Linguistic"]
+        },
+        {
+            statement: "7. A presenter points at a chart using her finger to direct the audience's attention to important information.",
+            answer: "C. Gestural",
+            options: ["A. Linguistic", "B. Spatial", "C. Gestural", "D. Audio", "E. Visual"]
+        },
+        {
+            statement: "8. A student uses different font sizes, spaces, and text positions to make the important information stand out in an infographic.",
+            answer: "A. Spatial",
+            options: ["A. Spatial", "B. Audio", "C. Linguistic", "D. Gestural", "E. Visual"]
+        },
+        {
+            statement: "9. A student uses a graph, colorful drawings, and symbols to present the results of a science project.",
+            answer: "B. Visual",
+            options: ["A. Audio", "B. Visual", "C. Gestural", "D. Linguistic", "E. Spatial"]
+        },
+        {
+            statement: "10. A student writes a poem using descriptive words and meaningful sentences to express feelings and ideas.",
+            answer: "D. Linguistic",
+            options: ["A. Spatial", "B. Visual", "C. Audio", "D. Linguistic", "E. Gestural"]
+        }
+    ];
+
+    let quizQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initQuiz() {
+        quizQuestions = shuffleArray(rawData).map(item => {
+            return {
+                statement: item.statement,
+                correctAnswer: item.answer,
+                options: shuffleArray(item.options)
+            };
+        });
+
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("results-screen").style.display = "none";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = quizQuestions[currentQuestionIndex];
+        
+        document.getElementById("progress-text").innerText = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+        document.getElementById("score-text").innerText = `Score: ${score}`;
+        document.getElementById("next-btn").disabled = true;
+
+        document.getElementById("question-text").innerText = q.statement;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach(optionText => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = optionText;
+            btn.onclick = () => selectOption(btn, optionText, q.correctAnswer);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(selectedBtn, selectedText, correctAnswer) {
+        const buttons = document.querySelectorAll(".option-btn");
+        
+        buttons.forEach(btn => {
+            btn.disabled = true;
+            if (btn.innerText === correctAnswer) {
+                btn.classList.add("correct");
+            }
+        });
+
+        if (selectedText === correctAnswer) {
+            score++;
+            document.getElementById("score-text").innerText = `Score: ${score}`;
+        } else {
+            selectedBtn.classList.add("wrong");
+        }
+
+        document.getElementById("next-btn").disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("results-screen").style.display = "block";
+
+        const total = quizQuestions.length;
+        document.getElementById("final-score").innerText = `${score} / ${total}`;
+
+        const percentage = (score / total) * 100;
+        let message = "";
+        if (percentage === 100) message = "Perfect Score! Outstanding knowledge of multimodal elements!";
+        else if (percentage >= 80) message = "Great job! You understand multimodal elements very well.";
+        else if (percentage >= 50) message = "Good effort! Review the five elements and try again.";
+        else message = "Keep learning and try again!";
+
+        document.getElementById("final-message").innerText = message;
+    }
+
+    function restartQuiz() {
+        initQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>

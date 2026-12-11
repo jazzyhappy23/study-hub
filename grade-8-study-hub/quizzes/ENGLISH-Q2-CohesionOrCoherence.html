@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cohesion and Coherence Quiz</title>
+    <style>
+        :root {
+            --bg-pink: #ffe6ee;
+            --card-bg: #ffffff;
+            --primary-pink: #f472b6;
+            --dark-pink: #831843;
+            --medium-pink: #9d174d;
+            --light-pink: #fdf2f8;
+            --border-pink: #fbcfe8;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #15803d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #b91c1c;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-pink);
+            color: var(--dark-pink);
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(244, 114, 182, 0.2);
+            border: 2px solid var(--border-pink);
+            width: 100%;
+            max-width: 750px;
+            padding: 36px;
+            box-sizing: border-box;
+        }
+
+        .quiz-header {
+            border-bottom: 2px solid var(--border-pink);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .quiz-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-pink);
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+        }
+
+        .quiz-subtitle {
+            font-size: 14px;
+            color: var(--medium-pink);
+            margin: 0 0 16px 0;
+            font-style: italic;
+        }
+
+        .progress-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-progress {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-pink);
+            background-color: var(--light-pink);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border-pink);
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--dark-pink);
+            margin-bottom: 28px;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .option-btn {
+            flex: 1;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-pink);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark-pink);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-pink);
+            background-color: var(--light-pink);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-pink);
+            padding-top: 20px;
+        }
+
+        .score-display {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--medium-pink);
+        }
+
+        .action-btn {
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--medium-pink);
+        }
+
+        .action-btn:disabled {
+            background-color: var(--border-pink);
+            cursor: not-allowed;
+            color: var(--medium-pink);
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .results-score {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary-pink);
+            margin: 16px 0;
+        }
+
+        .results-text {
+            font-size: 18px;
+            color: var(--dark-pink);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="quiz-header">
+            <h1 class="quiz-title">Cohesion and Coherence</h1>
+            <p class="quiz-subtitle">Multiple Choice – 10 Items | Direction: Read each sentence carefully. Identify whether it describes Cohesion or Coherence.</p>
+            <div class="progress-bar-container">
+                <span class="quiz-progress" id="progress-text">Question 1 of 10</span>
+            </div>
+        </div>
+
+        <div class="question-text" id="question-text">
+            Loading question...
+        </div>
+
+        <div class="options-grid" id="options-container">
+            <button class="option-btn" id="btn-cohesion" onclick="selectOption('A. Cohesion')">A. Cohesion</button>
+            <button class="option-btn" id="btn-coherence" onclick="selectOption('B. Coherence')">B. Coherence</button>
+        </div>
+
+        <div class="quiz-footer">
+            <div class="score-display" id="score-text">Score: 0</div>
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <div id="results-screen" class="results-screen" style="display: none;">
+        <h2>Quiz Completed!</h2>
+        <div class="results-score" id="final-score">0 / 10</div>
+        <p class="results-text" id="final-message">Great job completing the quiz.</p>
+        <button class="action-btn" onclick="restartQuiz()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+    const rawData = [
+        {
+            statement: "1. The writer uses transition words such as however, therefore, and in addition to connect ideas.",
+            answer: "A. Cohesion"
+        },
+        {
+            statement: "2. The ideas in a paragraph are arranged in a logical order, making the message easy to understand.",
+            answer: "B. Coherence"
+        },
+        {
+            statement: "3. The writer uses pronouns such as he, she, it, and they to avoid repeating the same nouns.",
+            answer: "A. Cohesion"
+        },
+        {
+            statement: "4. All the sentences in a paragraph support the main topic and contribute to one clear message.",
+            answer: "B. Coherence"
+        },
+        {
+            statement: "5. Words and phrases are connected through the use of conjunctions such as and, but, and because.",
+            answer: "A. Cohesion"
+        },
+        {
+            statement: "6. A paragraph presents events in the order they happened, allowing readers to follow the story easily.",
+            answer: "B. Coherence"
+        },
+        {
+            statement: "7. The writer repeats important keywords to maintain connections between sentences.",
+            answer: "A. Cohesion"
+        },
+        {
+            statement: "8. Every sentence in a paragraph is related to the main idea, without including unrelated information.",
+            answer: "B. Coherence"
+        },
+        {
+            statement: "9. The writer uses connecting expressions such as first, next, then, and finally to link ideas.",
+            answer: "A. Cohesion"
+        },
+        {
+            statement: "10. The information in a text makes sense as a whole because the ideas are properly organized and connected logically.",
+            answer: "B. Coherence"
+        }
+    ];
+
+    let quizQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initQuiz() {
+        quizQuestions = shuffleArray(rawData);
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("results-screen").style.display = "none";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = quizQuestions[currentQuestionIndex];
+        
+        document.getElementById("progress-text").innerText = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+        document.getElementById("score-text").innerText = `Score: ${score}`;
+        document.getElementById("next-btn").disabled = true;
+
+        document.getElementById("question-text").innerText = q.statement;
+
+        const btnCohesion = document.getElementById("btn-cohesion");
+        const btnCoherence = document.getElementById("btn-coherence");
+        
+        btnCohesion.disabled = false;
+        btnCoherence.disabled = false;
+        btnCohesion.className = "option-btn";
+        btnCoherence.className = "option-btn";
+    }
+
+    function selectOption(selectedAnswer) {
+        const q = quizQuestions[currentQuestionIndex];
+        const btnCohesion = document.getElementById("btn-cohesion");
+        const btnCoherence = document.getElementById("btn-coherence");
+
+        btnCohesion.disabled = true;
+        btnCoherence.disabled = true;
+
+        const selectedBtn = selectedAnswer === "A. Cohesion" ? btnCohesion : btnCoherence;
+        const correctBtn = q.answer === "A. Cohesion" ? btnCohesion : btnCoherence;
+
+        correctBtn.classList.add("correct");
+
+        if (selectedAnswer === q.answer) {
+            score++;
+            document.getElementById("score-text").innerText = `Score: ${score}`;
+        } else {
+            selectedBtn.classList.add("wrong");
+        }
+
+        document.getElementById("next-btn").disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("results-screen").style.display = "block";
+
+        const total = quizQuestions.length;
+        document.getElementById("final-score").innerText = `${score} / ${total}`;
+
+        const percentage = (score / total) * 100;
+        let message = "";
+        if (percentage === 100) message = "Perfect Score! You have mastered Cohesion and Coherence!";
+        else if (percentage >= 80) message = "Great job! You have a solid understanding of Cohesion and Coherence.";
+        else if (percentage >= 50) message = "Good effort! Review the concepts and try again.";
+        else message = "Keep studying and try again!";
+
+        document.getElementById("final-message").innerText = message;
+    }
+
+    function restartQuiz() {
+        initQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
