@@ -1,3 +1,9 @@
 window.QUIZZES = [
-  { title: 'Triangle Inequality – Sample Quiz', subject: 'Mathematics', quarter: 2, type: 'Practice quiz', file: 'quizzes/sample.html' }
+  {
+    title: 'AP Mock Test – Aralin 1 and Reviewer',
+    subject: 'Araling Panlipunan',
+    quarter: 3,
+    type: 'Mock test',
+    file: 'quizzes/APMOCKTEST.html'
+  }
 ];
