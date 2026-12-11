@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Araling Panlipunan 8 — Interactive Multiple Choice Quiz (Aralin 1 & Highlighted Reviewer)</title>
+  <style>
+    :root {
+      --bg-page: #fff6f9;
+      --bg-card: #ffffff;
+      --bg-soft: #fdebf1;
+      --bg-header: #fad9e4;
+      --border-pink: #f3c2d2;
+      --accent-pink: #e48ca9;
+      --accent-deep: #9c3d5e;
+      --text-main: #2d2428;
+      --text-muted: #6e535d;
+      --correct-bg: #eafaf1;
+      --correct-border: #52b788;
+      --correct-text: #1b5e3a;
+      --wrong-bg: #fff0f3;
+      --wrong-border: #e06c88;
+      --wrong-text: #8b1e38;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .quiz-header {
+      background-color: var(--bg-header);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .quiz-header h1 {
+      font-size: 24px;
+      color: var(--accent-deep);
+      margin-bottom: 6px;
+    }
+
+    .quiz-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+
+    .score-box {
+      font-weight: 700;
+      color: var(--accent-deep);
+    }
+
+    .btn-restart {
+      background-color: var(--bg-soft);
+      color: var(--accent-deep);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-restart:hover {
+      background-color: var(--bg-header);
+    }
+
+    .question-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .question-meta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 17px;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--bg-soft);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--bg-header);
+      border-color: var(--accent-pink);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 15px;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background-color: var(--correct-bg);
+      border-left: 4px solid var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .feedback.wrong {
+      background-color: var(--wrong-bg);
+      border-left: 4px solid var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .summary-card {
+      background-color: var(--bg-soft);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      margin-top: 22px;
+    }
+
+    .summary-card h2 {
+      color: var(--accent-deep);
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="quiz-header">
+      <h1>Araling Panlipunan 8 — Interactive Multiple Choice Quiz</h1>
+      <p>Pinagsamang quiz para sa mga yellow-highlighted items at Aralin 1: Unang Digmaang Pandaigdig.</p>
+    </div>
+
+    <div class="status-bar">
+      <div class="score-box" id="scoreDisplay">Score: 0 / 56 | Nasagutan: 0 / 56</div>
+      <button class="btn-restart" id="restartBtn" type="button">Shuffle at Ulitin</button>
+    </div>
+
+    <div id="quizContainer"></div>
+    <div class="summary-card" id="summaryCard" style="display: none;">
+      <h2 id="summaryTitle">Tapos na ang Quiz!</h2>
+      <p id="summaryText"></p>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      // === Yellow-Highlighted Items ===
+      {
+        question: "Kasunduang nilagdaan noong Hunyo 28, 1919 sa Palace of Versailles, France na pormal na nagwakas sa Unang Digmaang Pandaigdig.",
+        answer: "Treaty of Versailles (1919)",
+        choices: [
+          "Treaty of Versailles (1919)",
+          "League of Nations (Société des Nations)",
+          "Spanish Flu (Great Influenza Epidemic)",
+          "Economic Great Depression"
+        ]
+      },
+      {
+        question: "Probisyon sa kasunduan kung saan kinilala ang Alemanya bilang responsable sa digmaan at mga pinsalang dulot nito.",
+        answer: "War Guilt Clause (Article 231)",
+        choices: [
+          "War Guilt Clause (Article 231)",
+          "Reparasyon",
+          "Pagbabawas ng militar",
+          "Pagbabago sa teritoryo"
+        ]
+      },
+      {
+        question: "Pagbabayad ng Germany sa mga Alyado para sa pinsala: 132 billion gold marks.",
+        answer: "Reparasyon",
+        choices: [
+          "Reparasyon",
+          "War Guilt Clause (Article 231)",
+          "Pagbabawas ng militar",
+          "Epekto sa Germany"
+        ]
+      },
+      {
+        question: "Limitado sa 100,000 sundalo; walang air force at conscription; ipinagbawal ang mga tangke, eroplano at submarino.",
+        answer: "Pagbabawas ng militar",
+        choices: [
+          "Pagbabawas ng militar",
+          "Pagbabago sa teritoryo",
+          "Reparasyon",
+          "Epekto sa Germany"
+        ]
+      },
+      {
+        question: "Pagkawala ng Germany ng mga teritoryo sa Europa at lahat ng kolonya nito.",
+        answer: "Pagbabago sa teritoryo",
+        choices: [
+          "Pagbabago sa teritoryo",
+          "Pagbabawas ng militar",
+          "War Guilt Clause (Article 231)",
+          "Epekto sa Germany"
+        ]
+      },
+      {
+        question: "Matinding galit at pagkadismaya na nagbigay-daan sa pag-usbong ng Nazi Party at Ikalawang Digmaang Pandaigdig.",
+        answer: "Epekto sa Germany",
+        choices: [
+          "Epekto sa Germany",
+          "Pandaigdigang epekto",
+          "Pagbabago sa teritoryo",
+          "Reparasyon"
+        ]
+      },
+      {
+        question: "Pandaigdigang organisasyon na itinatag pagkatapos ng digmaan upang mapanatili ang kapayapaan, maiwasan ang susunod na digmaan at itaguyod ang kooperasyon ng mga bansa.",
+        answer: "League of Nations (Société des Nations)",
+        choices: [
+          "League of Nations (Société des Nations)",
+          "Treaty of Versailles (1919)",
+          "Totalitaryanismo (Totalitarian)",
+          "Komunismo sa Russia"
+        ]
+      },
+      {
+        question: "Pandemyang trangkaso mula 1918–1920 na sanhi ng H1N1 virus at unang naitala sa Kansas, United States noong Marso 1918.",
+        answer: "Spanish Flu (Great Influenza Epidemic)",
+        choices: [
+          "Spanish Flu (Great Influenza Epidemic)",
+          "Economic Great Depression",
+          "League of Nations (Société des Nations)",
+          "Dust Bowl"
+        ]
+      },
+      {
+        question: "Pinakamalaking krisis pang-ekonomiya sa modernong mundo mula 1929 hanggang maagang 1940s.",
+        answer: "Economic Great Depression",
+        choices: [
+          "Economic Great Depression",
+          "Spanish Flu (Great Influenza Epidemic)",
+          "Treaty of Versailles (1919)",
+          "Komunismo sa Russia"
+        ]
+      },
+      {
+        question: "Oktubre 29, 1929 — Matinding pagbagsak ng stock market sa United States.",
+        answer: "Black Tuesday",
+        choices: [
+          "Black Tuesday",
+          "Dust Bowl",
+          "New Deal",
+          "Social Security Act"
+        ]
+      },
+      {
+        question: "Proteksiyonistang patakaran noong 1930 na nagpalala sa pagbagsak ng kalakalang pandaigdig.",
+        answer: "Smoot-Hawley Tariff Act",
+        choices: [
+          "Smoot-Hawley Tariff Act",
+          "Social Security Act",
+          "New Deal",
+          "Black Tuesday"
+        ]
+      },
+      {
+        question: "Sa US, tumaas mula 3.2% (1929) hanggang 24.9% (1933).",
+        answer: "Kawalan ng trabaho",
+        choices: [
+          "Kawalan ng trabaho",
+          "Dust Bowl",
+          "Pandaigdigang epekto",
+          "Epekto sa Germany"
+        ]
+      },
+      {
+        question: "Serye ng matinding tagtuyot na sumira sa mga pananim at kabuhayan.",
+        answer: "Dust Bowl",
+        choices: [
+          "Dust Bowl",
+          "Black Tuesday",
+          "New Deal",
+          "Kawalan ng trabaho"
+        ]
+      },
+      {
+        question: "Programang pang-ekonomiya at panlipunan noong 1933 ni Franklin D. Roosevelt upang sugpuin ang krisis.",
+        answer: "New Deal",
+        choices: [
+          "New Deal",
+          "Social Security Act",
+          "Smoot-Hawley Tariff Act",
+          "Black Tuesday"
+        ]
+      },
+      {
+        question: "Batas noong 1935 na nagbigay ng ginhawa sa mga apektadong mamamayan at naglalayong pasiglahin ang ekonomiya.",
+        answer: "Social Security Act",
+        choices: [
+          "Social Security Act",
+          "New Deal",
+          "Smoot-Hawley Tariff Act",
+          "Dust Bowl"
+        ]
+      },
+      {
+        question: "Nagdulot ng pagbabago sa pamahalaan sa Europa at pag-usbong ng Nazismo at Pasismo.",
+        answer: "Pandaigdigang epekto",
+        choices: [
+          "Pandaigdigang epekto",
+          "Epekto sa Germany",
+          "Kawalan ng trabaho",
+          "Dust Bowl"
+        ]
+      },
+      {
+        question: "Uri ng sistema ng pamahalaan kung saan ang estado ay may ganap na kontrol sa lahat ng aspeto ng buhay ng mamamayan.",
+        answer: "Totalitaryanismo (Totalitarian)",
+        choices: [
+          "Totalitaryanismo (Totalitarian)",
+          "Komunismo sa Russia",
+          "League of Nations (Société des Nations)",
+          "Economic Great Depression"
+        ]
+      },
+      {
+        question: "Radikal na ideolohiya na naglalayong lumikha ng lipunang walang uri, kung saan ang yaman at kagamitan sa produksiyon ay pag-aari ng buong komunidad.",
+        answer: "Komunismo sa Russia",
+        choices: [
+          "Komunismo sa Russia",
+          "Totalitaryanismo (Totalitarian)",
+          "Rebolusyong Bolshevik",
+          "Treaty of Versailles (1919)"
+        ]
+      },
+      {
+        question: "Naganap noong Oktubre 1917 sa pamumuno ni Vladimir Lenin upang pabagsakin ang Provisional Government matapos mapatalsik si Tsar Nicholas II.",
+        answer: "Rebolusyong Bolshevik",
+        choices: [
+          "Rebolusyong Bolshevik",
+          "Komunismo sa Russia",
+          "Totalitaryanismo (Totalitarian)",
+          "Black Tuesday"
+        ]
+      },
+      {
+        question: "Namuno noong 1917–1924; nagpatupad ng War Communism at New Economic Policy (NEP, 1921).",
+        answer: "Vladimir Lenin",
+        choices: [
+          "Vladimir Lenin",
+          "Joseph Stalin",
+          "Franklin D. Roosevelt",
+          "Tsar Nicholas II"
+        ]
+      },
+      {
+        question: "Nagpatuloy sa pamumuno ng Soviet Union mula 1924–1953; nagpatupad ng Five Year Plans at kaugnay ng Holodomor.",
+        answer: "Joseph Stalin",
+        choices: [
+          "Joseph Stalin",
+          "Vladimir Lenin",
+          "Franklin D. Roosevelt",
+          "Tsar Nicholas II"
+        ]
+      },
+
+      // === Aralin 1: Unang Digmaang Pandaigdig ===
+      {
+        question: "Ang Unang Digmaang Pandaigdig ay tumagal ng ilang taon (1914 hanggang 1918)?",
+        answer: "Apat na taon",
+        choices: [
+          "Apat na taon",
+          "Dalawang taon",
+          "Tatlong taon",
+          "Limang taon"
+        ]
+      },
+      {
+        question: "Kasunduang nagtapos sa labanan ng Unang Digmaang Pandaigdig noong Nobyembre 11, 1918.",
+        answer: "Armistice",
+        choices: [
+          "Armistice",
+          "Treaty of Brest-Litovsk",
+          "Treaty of Versailles",
+          "Christmas Truce"
+        ]
+      },
+      {
+        question: "Petsa kung kailan nagtapos ang labanan sa pamamagitan ng Armistice.",
+        answer: "Nobyembre 11, 1918",
+        choices: [
+          "Nobyembre 11, 1918",
+          "Hunyo 28, 1914",
+          "Nobyembre 1917",
+          "Marso 1918"
+        ]
+      },
+      {
+        question: "Akronim para sa apat na pangunahing sanhi ng Unang Digmaang Pandaigdig.",
+        answer: "I-N-M-A",
+        choices: [
+          "I-N-M-A",
+          "N-A-T-O",
+          "A-S-E-A-N",
+          "P-A-K-T-O"
+        ]
+      },
+      {
+        question: "Sanhi ng digmaan na tumutukoy sa pagpapalawak ng kapangyarihan at impluwensya ng isang bansa sa pamamagitan ng kolonisasyon o paggamit ng puwersa.",
+        answer: "Imperyalismo",
+        choices: [
+          "Imperyalismo",
+          "Nasyonalismo",
+          "Militarismo",
+          "Sistema ng Alyansa"
+        ]
+      },
+      {
+        question: "Sanhi ng digmaan na tumutukoy sa matinding pagmamahal at katapatan sa sariling bansa na maaaring magdulot ng kompetisyon at alitan.",
+        answer: "Nasyonalismo",
+        choices: [
+          "Nasyonalismo",
+          "Imperyalismo",
+          "Militarismo",
+          "Sistema ng Alyansa"
+        ]
+      },
+      {
+        question: "Sanhi ng digmaan na tumutukoy sa pagpapalakas ng sandatahang lakas at paghahanda para sa digmaan.",
+        answer: "Militarismo",
+        choices: [
+          "Militarismo",
+          "Imperyalismo",
+          "Nasyonalismo",
+          "Sistema ng Alyansa"
+        ]
+      },
+      {
+        question: "Sanhi ng digmaan na tumutukoy sa mga kasunduan ng mga bansa upang magtulungan sa oras ng digmaan.",
+        answer: "Sistema ng Alyansa",
+        choices: [
+          "Sistema ng Alyansa",
+          "Imperyalismo",
+          "Nasyonalismo",
+          "Militarismo"
+        ]
+      },
+      {
+        question: "Mga bansang kabilang sa Triple Entente.",
+        answer: "France, Russia, at Great Britain",
+        choices: [
+          "France, Russia, at Great Britain",
+          "Germany, Austria-Hungary, at Italy",
+          "France, Germany, at Italy",
+          "Russia, Great Britain, at Austria-Hungary"
+        ]
+      },
+      {
+        question: "Mga bansang kabilang sa Triple Alliance.",
+        answer: "Germany, Austria-Hungary, at Italy",
+        choices: [
+          "Germany, Austria-Hungary, at Italy",
+          "France, Russia, at Great Britain",
+          "Germany, Russia, at Italy",
+          "Austria-Hungary, Great Britain, at France"
+        ]
+      },
+      {
+        question: "Tagapagmana ng trono ng Austria-Hungary na pinaslang noong Hunyo 28, 1914.",
+        answer: "Archduke Franz Ferdinand",
+        choices: [
+          "Archduke Franz Ferdinand",
+          "Tsar Nicholas II",
+          "Woodrow Wilson",
+          "Gavrilo Princip"
+        ]
+      },
+      {
+        question: "Petsa at lugar ng pagpaslang kay Archduke Franz Ferdinand.",
+        answer: "Hunyo 28, 1914 sa Sarajevo, Bosnia",
+        choices: [
+          "Hunyo 28, 1914 sa Sarajevo, Bosnia",
+          "Nobyembre 11, 1918 sa Compiègne, France",
+          "Hunyo 28, 1919 sa Versailles, France",
+          "Marso 1917 sa Petrograd"
+        ]
+      },
+      {
+        question: "Asawa ni Archduke Franz Ferdinand na pinaslang kasama niya.",
+        answer: "Sophie",
+        choices: [
+          "Sophie",
+          "Elena",
+          "Maria",
+          "Victoria"
+        ]
+      },
+      {
+        question: "Grupong nagplano ng pagpaslang kay Archduke Franz Ferdinand.",
+        answer: "Black Hand",
+        choices: [
+          "Black Hand",
+          "Red Army",
+          "White Army",
+          "Bolsheviks"
+        ]
+      },
+      {
+        question: "Salarin sa pagpaslang kay Archduke Franz Ferdinand, isang 19-taong-gulang na nasyonalista.",
+        answer: "Gavrilo Princip",
+        choices: [
+          "Gavrilo Princip",
+          "Archduke Franz Ferdinand",
+          "Vladimir Lenin",
+          "Woodrow Wilson"
+        ]
+      },
+      {
+        question: "Pangyayari noong Hulyo–Agosto 1914 kung saan nagdeklara ng digmaan ang Austria-Hungary laban sa Serbia at sumunod ang ibang bansa dahil sa sistema ng alyansa.",
+        answer: "Pagdeklara ng Digmaan",
+        choices: [
+          "Pagdeklara ng Digmaan",
+          "Battle of the Marne",
+          "Battle of Verdun",
+          "Hundred Days Offensive"
+        ]
+      },
+      {
+        question: "Labanan noong Setyembre 1914 sa Marne River sa France kung saan napigilan ng France at Great Britain ang pag-usad ng Germany patungong Paris at nagsimula ang trench warfare.",
+        answer: "Battle of the Marne",
+        choices: [
+          "Battle of the Marne",
+          "Battle of Verdun",
+          "Battle of the Somme",
+          "Christmas Truce of 1914"
+        ]
+      },
+      {
+        question: "Paggamit ng mahahaba at malalalim na trinsera (1914–1918) bilang proteksyon sa Western Front; may sandbag, fire-step, at zigzag na pagkakaayos, at nagdudulot ng sakit na trench foot.",
+        answer: "Trench Warfare",
+        choices: [
+          "Trench Warfare",
+          "Battle of the Marne",
+          "Battle of Verdun",
+          "Hundred Days Offensive"
+        ]
+      },
+      {
+        question: "Labanan noong Pebrero 21–Disyembre 18, 1916 sa Verdun, France kung saan nabawi ng France ang Fort Douaumont at Fort Vaux.",
+        answer: "Battle of Verdun",
+        choices: [
+          "Battle of Verdun",
+          "Battle of the Somme",
+          "Battle of the Marne",
+          "Hundred Days Offensive"
+        ]
+      },
+      {
+        question: "Labanan noong Hulyo–Nobyembre 1916 sa kahabaan ng Ilog Somme sa France kung saan unang ginamit ang tangke noong Setyembre 15, 1916.",
+        answer: "Battle of the Somme",
+        choices: [
+          "Battle of the Somme",
+          "Battle of Verdun",
+          "Battle of the Marne",
+          "Hundred Days Offensive"
+        ]
+      },
+      {
+        question: "Petsa ng pagpasok ng Estados Unidos sa Unang Digmaang Pandaigdig.",
+        answer: "Abril 1917",
+        choices: [
+          "Abril 1917",
+          "Hunyo 28, 1914",
+          "Nobyembre 11, 1918",
+          "Hunyo 28, 1919"
+        ]
+      },
+      {
+        question: "Dalawang pangunahing dahilan ng pagpasok ng U.S. sa digmaan noong Abril 1917.",
+        answer: "Unrestricted Submarine Warfare at Zimmermann Telegram",
+        choices: [
+          "Unrestricted Submarine Warfare at Zimmermann Telegram",
+          "Battle of Verdun at Battle of the Somme",
+          "February Revolution at October Revolution",
+          "War Guilt Clause at Reparasyon"
+        ]
+      },
+      {
+        question: "Pangulo ng U.S. na naglayong \"Gawing ligtas ang mundo para sa demokrasya.\"",
+        answer: "Woodrow Wilson",
+        choices: [
+          "Woodrow Wilson",
+          "Tsar Nicholas II",
+          "Vladimir Lenin",
+          "Archduke Franz Ferdinand"
+        ]
+      },
+      {
+        question: "Rebolusyon noong Marso 1917 kung saan nag-alsa ang mga manggagawa at sundalo sa Petrograd at bumagsak ang monarkiya ni Tsar Nicholas II.",
+        answer: "February Revolution",
+        choices: [
+          "February Revolution",
+          "October Revolution",
+          "Hundred Days Offensive",
+          "Christmas Truce of 1914"
+        ]
+      },
+      {
+        question: "Rebolusyon noong Nobyembre 1917 na pinamunuan ni Vladimir Lenin at ng Bolsheviks at nagpatalsik sa pansamantalang pamahalaan.",
+        answer: "October Revolution",
+        choices: [
+          "October Revolution",
+          "February Revolution",
+          "Hundred Days Offensive",
+          "Pagdeklara ng Digmaan"
+        ]
+      },
+      {
+        question: "Huling pinuno ng monarkiya ng Russia.",
+        answer: "Tsar Nicholas II",
+        choices: [
+          "Tsar Nicholas II",
+          "Vladimir Lenin",
+          "Woodrow Wilson",
+          "Gavrilo Princip"
+        ]
+      },
+      {
+        question: "Hukbo ng mga Bolshevik at mga kalaban ng Bolsheviks.",
+        answer: "Red Army (Bolshevik) at White Army (kalaban)",
+        choices: [
+          "Red Army (Bolshevik) at White Army (kalaban)",
+          "Triple Entente at Triple Alliance",
+          "Central Powers at Allied Powers",
+          "Nazi Party at Bolsheviks"
+        ]
+      },
+      {
+        question: "Kasunduang nagpatapos sa pakikilahok ng Russia sa digmaan noong Marso 1918.",
+        answer: "Treaty of Brest-Litovsk",
+        choices: [
+          "Treaty of Brest-Litovsk",
+          "Armistice",
+          "Treaty of Versailles",
+          "Zimmermann Telegram"
+        ]
+      },
+      {
+        question: "Serye ng mga pag-atake ng Allies noong Agosto–Nobyembre 1918 na nagdulot ng sunod-sunod na pagkatalo ng Central Powers.",
+        answer: "Hundred Days Offensive",
+        choices: [
+          "Hundred Days Offensive",
+          "Battle of the Marne",
+          "Battle of Verdun",
+          "Battle of the Somme"
+        ]
+      },
+      {
+        question: "Lugar kung saan nilagdaan ang Armistice noong Nobyembre 11, 1918.",
+        answer: "Sa isang tren sa Le Francport, malapit sa Compiègne, France",
+        choices: [
+          "Sa isang tren sa Le Francport, malapit sa Compiègne, France",
+          "Hall of Mirrors, Palace of Versailles, France",
+          "Sarajevo, Bosnia",
+          "Petrograd, Russia"
+        ]
+      },
+      {
+        question: "Petsa at lugar kung saan nilagdaan ang Treaty of Versailles.",
+        answer: "Hunyo 28, 1919 sa Hall of Mirrors, Palace of Versailles, France",
+        choices: [
+          "Hunyo 28, 1919 sa Hall of Mirrors, Palace of Versailles, France",
+          "Nobyembre 11, 1918 sa Le Francport, Compiègne, France",
+          "Hunyo 28, 1914 sa Sarajevo, Bosnia",
+          "Marso 1918 sa Brest-Litovsk"
+        ]
+      },
+      {
+        question: "Hindi opisyal na tigil-putukan noong Disyembre 24–25, 1914 sa Western Front sa pagitan ng mga sundalong British, German, at French.",
+        answer: "Christmas Truce of 1914",
+        choices: [
+          "Christmas Truce of 1914",
+          "Armistice",
+          "Battle of the Marne",
+          "Treaty of Brest-Litovsk"
+        ]
+      },
+      {
+        question: "Isa sa mga pagbabagong panlipunan na dulot ng Unang Digmaang Pandaigdig bukod sa pagbabago ng mapa ng Europa at pagbagsak ng ilang imperyo.",
+        answer: "Tumaas ang papel ng kababaihan sa lipunan",
+        choices: [
+          "Tumaas ang papel ng kababaihan sa lipunan",
+          "Pagtatatag ng United Nations",
+          "Pagbagsak ng Berlin Wall",
+          "Pag-usbong ng Cold War"
+        ]
+      },
+      {
+        question: "Petsa ng Battle of the Somme ayon sa talaan ng mahahalagang petsa.",
+        answer: "Hulyo–Nobyembre 1916",
+        choices: [
+          "Hulyo–Nobyembre 1916",
+          "Pebrero–Disyembre 1916",
+          "Setyembre 1914",
+          "Agosto–Nobyembre 1918"
+        ]
+      },
+      {
+        question: "Petsa ng Battle of Verdun ayon sa talaan ng mahahalagang petsa.",
+        answer: "Pebrero–Disyembre 1916",
+        choices: [
+          "Pebrero–Disyembre 1916",
+          "Hulyo–Nobyembre 1916",
+          "Disyembre 24–25, 1914",
+          "Hulyo–Agosto 1914"
+        ]
+      }
+    ];
+
+    const letters = ["A", "B", "C", "D"];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateStatus() {
+      const scoreDisplay = document.getElementById("scoreDisplay");
+      scoreDisplay.textContent = `Score: ${score} / ${quizData.length} | Nasagutan: ${answeredCount} / ${quizData.length}`;
+
+      const summaryCard = document.getElementById("summaryCard");
+      const summaryText = document.getElementById("summaryText");
+      if (answeredCount === quizData.length) {
+        summaryCard.style.display = "block";
+        summaryText.textContent = `Nakuha mo ang ${score} mula sa ${quizData.length} na tanong.`;
+      } else {
+        summaryCard.style.display = "none";
+      }
+    }
+
+    function renderQuiz() {
+      score = 0;
+      answeredCount = 0;
+      updateStatus();
+
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+
+      const shuffledQuestions = shuffleArray(quizData);
+
+      shuffledQuestions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const meta = document.createElement("div");
+        meta.className = "question-meta";
+        meta.textContent = `Tanong ${index + 1}`;
+
+        const qText = document.createElement("div");
+        qText.className = "question-text";
+        qText.textContent = item.question;
+
+        const optionsList = document.createElement("div");
+        optionsList.className = "options-list";
+
+        const feedback = document.createElement("div");
+        feedback.className = "feedback";
+
+        const choices = shuffleArray(item.choices);
+        let cardAnswered = false;
+
+        choices.forEach((choiceText, cIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = `${letters[cIdx]}. ${choiceText}`;
+
+          btn.addEventListener("click", () => {
+            if (cardAnswered) return;
+            cardAnswered = true;
+            answeredCount += 1;
+
+            const allBtns = optionsList.querySelectorAll(".option-btn");
+            allBtns.forEach((b) => {
+              b.disabled = true;
+              const rawChoice = b.textContent.slice(3);
+              if (rawChoice === item.answer) {
+                b.classList.add("correct");
+              }
+            });
+
+            if (choiceText === item.answer) {
+              score += 1;
+              feedback.className = "feedback show correct";
+              feedback.textContent = `Tama! Ang sagot ay: ${item.answer}`;
+            } else {
+              btn.classList.add("wrong");
+              feedback.className = "feedback show wrong";
+              feedback.textContent = `Hindi tama. Ang tamang sagot ay: ${item.answer}`;
+            }
+
+            updateStatus();
+          });
+
+          optionsList.appendChild(btn);
+        });
+
+        card.appendChild(meta);
+        card.appendChild(qText);
+        card.appendChild(optionsList);
+        card.appendChild(feedback);
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", renderQuiz);
+    renderQuiz();
+  </script>
+</body>
+</html>
